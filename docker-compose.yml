@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  csv-importer:
+    build: .
+    container_name: csv-oracle-importer
+    environment:
+      ORACLE_USER: ${ORACLE_USER}
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD}
+      ORACLE_HOST: ${ORACLE_HOST:-localhost}
+      ORACLE_PORT: ${ORACLE_PORT:-1521}
+      ORACLE_SERVICE_NAME: ${ORACLE_SERVICE_NAME:-ORCL}
+      CSV_FILE_PATH: /app/data/input.csv
+      CONFIG_FILE_PATH: /app/config.yaml
+      IMPORT_MODE: ${IMPORT_MODE:-INSERT_ONLY}
+      DEBUG: ${DEBUG:-false}
+      BATCH_SIZE: ${BATCH_SIZE:-1000}
+    volumes:
+      - ./data:/app/data
+      - ./config.yaml:/app/config.yaml
+      - ./logs:/app/logs
+    restart: "no"
+    # Starten mit: docker-compose up
+    # oder mit Umgebungsvariablen: IMPORT_MODE=DELETE_INSERT docker-compose up

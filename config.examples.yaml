@@ -1,0 +1,220 @@
+# Erweiterte Konfigurationsbeispiele für verschiedene Szenarien
+
+# ============================================================================
+# BEISPIEL 1: Einfacher User-Import
+# ============================================================================
+# Einfaches Spalten-Mapping ohne Datumsfelder
+
+database:
+  table_name: users
+
+columns:
+  - csv_column: "user_id"
+    db_column: "id"
+    db_type: "NUMBER(10)"
+    
+  - csv_column: "login_name"
+    db_column: "username"
+    db_type: "VARCHAR2(100)"
+    
+  - csv_column: "email_address"
+    db_column: "email"
+    db_type: "VARCHAR2(255)"
+    
+  - csv_column: "phone"
+    db_column: "phone_number"
+    db_type: "VARCHAR2(20)"
+
+unique_key: "id"
+upsert_columns: ["username", "email", "phone_number"]
+
+
+# ============================================================================
+# BEISPIEL 2: Komplexer Product-Import mit verschiedenen Datumsformaten
+# ============================================================================
+
+database:
+  table_name: products
+
+columns:
+  - csv_column: "product_id"
+    db_column: "product_id"
+    db_type: "NUMBER(10)"
+    
+  - csv_column: "product_name"
+    db_column: "name"
+    db_type: "VARCHAR2(255)"
+    
+  - csv_column: "category"
+    db_column: "category"
+    db_type: "VARCHAR2(50)"
+    
+  - csv_column: "price"
+    db_column: "price"
+    db_type: "NUMBER(10,2)"
+    
+  - csv_column: "manufacture_date"
+    db_column: "manufactured_at"
+    db_type: "DATE"
+    date_format: "%d.%m.%Y"    # Deutsche Format: 15.01.2024
+    
+  - csv_column: "expiry_date"
+    db_column: "expires_at"
+    db_type: "DATE"
+    date_format: "%Y-%m-%d %H:%M:%S"  # Mit Zeit: 2024-01-15 14:30:00
+    
+  - csv_column: "last_updated"
+    db_column: "updated_at"
+    db_type: "DATE"
+    date_format: "%d/%m/%Y"    # Alternative Format: 15/01/2024
+
+# Eindeutiger Schlüssel für UPSERT
+unique_key: "product_id"
+
+# Welche Spalten sollen beim UPSERT aktualisiert werden?
+# (leer = alle außer unique_key)
+upsert_columns: ["name", "category", "price", "expires_at", "updated_at"]
+
+
+# ============================================================================
+# BEISPIEL 3: Orders-Import mit Multi-Column Unique Key
+# ============================================================================
+# Hinweis: Momentan wird nur single-column unique_key unterstützt
+# Für komplexere Szenarien siehe ARCHITECTURE.md
+
+database:
+  table_name: orders
+
+columns:
+  - csv_column: "order_id"
+    db_column: "order_id"
+    db_type: "VARCHAR2(20)"
+    
+  - csv_column: "customer_id"
+    db_column: "customer_id"
+    db_type: "NUMBER(10)"
+    
+  - csv_column: "order_date"
+    db_column: "order_date"
+    db_type: "DATE"
+    date_format: "%Y-%m-%d"
+    
+  - csv_column: "total_amount"
+    db_column: "total"
+    db_type: "NUMBER(12,2)"
+    
+  - csv_column: "status"
+    db_column: "order_status"
+    db_type: "VARCHAR2(20)"
+    
+  - csv_column: "delivery_date"
+    db_column: "delivered_at"
+    db_type: "DATE"
+    date_format: "%Y-%m-%d"
+
+unique_key: "order_id"
+upsert_columns: ["customer_id", "total", "order_status", "delivered_at"]
+
+
+# ============================================================================
+# BEISPIEL 4: Transactions-Import (große Mengen)
+# ============================================================================
+
+database:
+  table_name: transactions
+
+columns:
+  - csv_column: "transaction_id"
+    db_column: "id"
+    db_type: "NUMBER(20)"
+    
+  - csv_column: "account_id"
+    db_column: "account_id"
+    db_type: "VARCHAR2(20)"
+    
+  - csv_column: "amount"
+    db_column: "amount"
+    db_type: "NUMBER(15,2)"
+    
+  - csv_column: "currency"
+    db_column: "currency"
+    db_type: "VARCHAR2(3)"
+    
+  - csv_column: "transaction_time"
+    db_column: "transaction_at"
+    db_type: "TIMESTAMP"
+    date_format: "%Y-%m-%d %H:%M:%S.%f"
+    
+  - csv_column: "description"
+    db_column: "description"
+    db_type: "VARCHAR2(500)"
+
+unique_key: "id"
+upsert_columns: []  # Keine Spalten - wird als INSERT_ONLY verwendet
+
+
+# ============================================================================
+# BEST PRACTICES FÜR DIE KONFIGURATION
+# ============================================================================
+
+# 1. DATUMSFORMATE
+# %Y - 4-stelliges Jahr (2024)
+# %y - 2-stelliges Jahr (24)
+# %m - Monat (01-12)
+# %d - Tag (01-31)
+# %H - Stunde (00-23)
+# %M - Minute (00-59)
+# %S - Sekunde (00-59)
+# %f - Mikrosekunde (000000-999999)
+
+# Beispiele:
+# "%Y-%m-%d"                    → 2024-01-15
+# "%d.%m.%Y"                    → 15.01.2024
+# "%d/%m/%Y"                    → 15/01/2024
+# "%Y-%m-%d %H:%M:%S"          → 2024-01-15 14:30:45
+# "%Y-%m-%d %H:%M:%S.%f"       → 2024-01-15 14:30:45.123456
+
+
+# 2. SPALTEN-MAPPING
+# csv_column: Muss exakt mit der CSV-Spalte übereinstimmen (Case-sensitive)
+# db_column: Name der Spalte in der Oracle-Datenbank
+# db_type: Optional, wird nur für Dokumentation verwendet
+# date_format: Nur erforderlich wenn Datum-Konvertierung nötig ist
+
+
+# 3. UNIQUE KEY
+# - Wird nur für UPSERT-Modus verwendet
+# - Muss eine Spalte aus dem columns-Mapping sein
+# - Sollte eindeutig sein (UNIQUE INDEX in der DB)
+# - Bei INSERT_ONLY wird unique_key ignoriert
+
+
+# 4. UPSERT COLUMNS
+# - Leer oder nicht angegeben → alle Spalten außer unique_key werden updated
+# - Explizit angegeben → nur diese Spalten werden updated
+# - Nützlich wenn Sie einzelne Spalten nie ändern möchten
+
+
+# ============================================================================
+# TROUBLESHOOTING - HÄUFIGE FEHLER
+# ============================================================================
+
+# ❌ FEHLER: "CSV column 'XYZ' not found"
+# ✅ LÖSUNG: Überprüfen Sie die Schreibweise in csv_column
+#            CSV-Spalten sind Case-sensitive
+
+# ❌ FEHLER: "Date parsing failed"
+# ✅ LÖSUNG: Überprüfen Sie das date_format
+#            Beispiel: Datei hat "15.01.2024" aber Format ist "%Y-%m-%d"
+
+# ❌ FEHLER: "Table not found in database"
+# ✅ LÖSUNG: Überprüfen Sie table_name
+#            Tabelle muss vorher in der DB erstellt sein
+
+# ❌ FEHLER: "Column doesn't exist in table"
+# ✅ LÖSUNG: Überprüfen Sie db_column
+#            Der Name muss exakt mit dem DB-Column matchen
+
+# ❌ FEHLER: "Unique key not found in configuration"
+# ✅ LÖSUNG: Für UPSERT muss unique_key definiert sein
+#            Und dieser Key muss in columns vorhanden sein

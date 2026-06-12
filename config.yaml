@@ -1,0 +1,32 @@
+# Oracle CSV Import Konfiguration
+database:
+  # Tabellenname in der Datenbank
+  table_name: users
+
+# Spalten-Mapping zwischen CSV und Datenbank
+columns:
+  - csv_column: "id"
+    db_column: "id"
+    db_type: "INTEGER"
+    
+  - csv_column: "username"
+    db_column: "username"
+    db_type: "VARCHAR2(100)"
+    
+  - csv_column: "email"
+    db_column: "email"
+    db_type: "VARCHAR2(255)"
+    
+  - csv_column: "created_at"
+    db_column: "created_at"
+    db_type: "DATE"
+    # Optional: Datumsformat aus CSV
+    date_format: "%Y-%m-%d"
+
+# Unique Key für UPSERT-Modus (kommagetrennte Liste von Spalten)
+# Wird verwendet, um zu bestimmen, welche Datensätze zu ersetzen sind
+unique_key: "id"
+
+# Optional: Spalten, die beim Update aktualisiert werden sollen
+# Leer lassen = alle Spalten außer dem unique_key werden aktualisiert
+upsert_columns: []

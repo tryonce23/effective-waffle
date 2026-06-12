@@ -1,0 +1,7 @@
+# Beispiel CSV-Datei für Testing
+id,username,email,created_at
+1,alice_smith,alice.smith@example.com,2024-01-15
+2,bob_jones,bob.jones@example.com,2024-01-16
+3,charlie_brown,charlie.brown@example.com,2024-01-17
+4,diana_prince,diana.prince@example.com,2024-01-18
+5,edward_stark,edward.stark@example.com,2024-01-19
