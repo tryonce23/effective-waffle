@@ -24,6 +24,13 @@ def test_connection():
     if Path('.env').exists():
         load_dotenv('.env')
     
+    # Initialisiere Oracle Instant Client
+    try:
+        oracledb.init_oracle_client(lib_dir="/opt/oracle/instantclient")
+        print("✓ Oracle Instant Client initialisiert")
+    except Exception as e:
+        print(f"⚠️  Fehler bei Oracle Client Initialisierung: {e}")
+    
     # Lese Konfiguration
     user = os.getenv('ORACLE_USER', '').strip()
     password = os.getenv('ORACLE_PASSWORD', '').strip()

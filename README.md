@@ -43,6 +43,71 @@ docker run --env-file .env \
   csv-oracle-importer
 ```
 
+## Oracle Instant Client Setup
+
+Das Script verwendet `oracledb.init_oracle_client()` zum Initialisieren des Oracle Instant Clients.
+
+### Mit Docker
+
+Es gibt mehrere Möglichkeiten, den Oracle Instant Client in Docker bereitzustellen:
+
+#### Option 1: Instant Client im Dockerfile installieren (empfohlen)
+
+```dockerfile
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# System-Dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libaio1 \
+    unzip \
+    ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
+# Oracle Instant Client installieren
+RUN mkdir -p /opt/oracle && \
+    unzip -d /opt/oracle instantclient-basic-linux.x64-*.zip && \
+    ln -s /opt/oracle/instantclient_* /opt/oracle/instantclient && \
+    echo /opt/oracle/instantclient/lib > /etc/ld.so.conf.d/oracle-instantclient.conf && \
+    ldconfig
+
+# Weitere Konfiguration...
+```
+
+#### Option 2: Instant Client als Volume mounten
+
+```bash
+docker run --env-file .env \
+  -v $(pwd)/data:/app/data \
+  -v /path/to/instantclient:/opt/oracle/instantclient:ro \
+  csv-oracle-importer
+```
+
+### Lokal / Systemweit
+
+Installieren Sie den Oracle Instant Client für Ihr Betriebssystem:
+
+**Linux (apt):**
+```bash
+# Instant Client Pakete installieren
+sudo apt install oracle-instantclient-basic
+sudo apt install oracle-instantclient-sqlplus
+
+# oder manuell:
+# 1. Von oracle.com herunterladen
+# 2. Entpacken in /opt/oracle/instantclient
+# 3. LD_LIBRARY_PATH setzen: export LD_LIBRARY_PATH=/opt/oracle/instantclient/lib:$LD_LIBRARY_PATH
+```
+
+**macOS:**
+```bash
+brew install oracle-instantclient
+```
+
+**Windows:**
+Laden Sie den Instant Client von [oracle.com](https://www.oracle.com/database/technologies/instant-client.html) herunter und installieren Sie ihn.
+
 ## Konfiguration
 
 ### Umgebungsvariablen (.env oder -e Flag)
@@ -254,6 +319,32 @@ Das Script validiert:
   ```yaml
   date_format: "%Y-%m-%d"  # oder "%d.%m.%Y" für deutsches Format
   ```
+
+### Oracle Instant Client Fehler
+
+#### "Error while trying to retrieve text for error ORA-21561"
+Dies ist oft ein Problem mit dem Oracle Instant Client. Stellen Sie sicher:
+1. Der Instant Client ist im Verzeichnis `/opt/oracle/instantclient` vorhanden
+2. Die erforderlichen Dateien (`libclntsh.so`, `libnnz*.so`) sind dort
+3. Alle Dependencies sind installiert: `apt-get install -y libaio1`
+
+```bash
+# Überprüfen Sie die Instant Client Installation
+ls -la /opt/oracle/instantclient/
+# Sollte enthalten: libclntsh.so, libnnz*, libsqlplus.so, etc.
+```
+
+#### "lib_dir not found" oder "cannot open shared object file"
+1. Überprüfen Sie den Pfad in `oracledb.init_oracle_client(lib_dir="/opt/oracle/instantclient")`
+2. Für Container: Stellen Sie sicher, dass das Volume richtig mounted ist
+3. Testen Sie mit: `python test_connection.py`
+
+```bash
+# Docker-Container mit Volume
+docker run --env-file .env \
+  -v /path/to/instantclient:/opt/oracle/instantclient:ro \
+  csv-oracle-importer
+```
 
 ## Lizenz
 

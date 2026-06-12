@@ -558,6 +558,13 @@ def main():
         logger.info(f"Konfig: {config.config_file_path}")
         logger.info(f"Datenbank: {config.oracle_host}:{config.oracle_port}/{config.oracle_service_name}")
         
+        # Initialisiere Oracle Instant Client
+        try:
+            oracledb.init_oracle_client(lib_dir="/opt/oracle/instantclient")
+            logger.info("Oracle Instant Client initialisiert")
+        except Exception as e:
+            logger.warning(f"Fehler bei Oracle Client Initialisierung: {e}")
+        
         importer = CSVImporter(config, logger)
         success = importer.run()
         

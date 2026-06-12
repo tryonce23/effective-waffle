@@ -5,6 +5,44 @@
 - Docker und Docker Compose (oder lokal: Python 3.9+, Oracle-Datenbank erreichbar)
 - CSV-Datei mit zu importierenden Daten
 - Oracle-Datenbank-Zugangsdaten
+- **Oracle Instant Client** (siehe Abschnitt 1.5)
+
+## 1.5 Oracle Instant Client Installation
+
+Das Script erfordert Oracle Instant Client zur Verbindung mit der Datenbank.
+
+### Docker: Instant Client im Image installieren
+
+Bearbeiten Sie das `Dockerfile` und aktivieren Sie die Instant Client Installation:
+
+```dockerfile
+# Oracle Instant Client installieren (uncomment diese Zeilen)
+RUN mkdir -p /opt/oracle && \
+    unzip -d /opt/oracle instantclient-basic-linux.x64-*.zip && \
+    echo /opt/oracle/instantclient_*/lib > /etc/ld.so.conf.d/oracle-instantclient.conf && \
+    ldconfig
+```
+
+Oder laden Sie ein vorgefertigtes Docker-Image mit Instant Client herunter.
+
+### Lokal: Instant Client installieren
+
+**Ubuntu/Debian:**
+```bash
+# Option 1: Via apt (wenn in Ihrem Repository vorhanden)
+sudo apt install oracle-instantclient-basic
+
+# Option 2: Manuell von oracle.com herunterladen
+# 1. Download: https://www.oracle.com/database/technologies/instant-client.html
+# 2. Entpacken: unzip instantclient-basic-linux.x64-*.zip -d /opt/oracle/
+# 3. Symlink: ln -s instantclient_* /opt/oracle/instantclient
+# 4. Library Path: export LD_LIBRARY_PATH=/opt/oracle/instantclient/lib:$LD_LIBRARY_PATH
+```
+
+**macOS:**
+```bash
+brew install oracle-instantclient
+```
 
 ## 2. Schneller Start (Docker)
 
